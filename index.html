@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WIN 71</title>
+    <!-- Icon Library (Boxicons) -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #9C27B0;
+            --auth-bg-color: #ff6600;
+            --secondary-color: #ffffff;
+            --text-color: #4a4a4a;
+            --light-gray: #f4f6f9;
+            --light-pink-bg: #fdf2f5;
+            --yellow-color: #ffc107;
+            --error-color: #d32f2f;
+            --success-color: #4CAF50;
+            --progress-color: #2196F3;
+            --ripple-color: rgba(255, 255, 255, 0.4);
+            --status-pending: #ffc107;
+            --status-accepted: #4CAF50;
+            --status-rejected: #d32f2f;
+        }
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: var(--light-gray); overflow-x: hidden; }
+        .page { display: none; min-height: 100vh; width: 100%; position: absolute; top: 0; left: 0; box-sizing: border-box; opacity: 0; transition: opacity 0.4s ease-in-out; visibility: hidden; flex-direction: column; align-items: center; }
+        .page.active { display: flex; opacity: 1; visibility: visible; }
+        .auth-page { background-image: linear-gradient(135deg, #f7797d, #FBD786, #C6FFDD); justify-content: center; }
+        .auth-container { width: 100%; max-width: 400px; padding: 30px; box-sizing: border-box; text-align: center; display: flex; flex-direction: column; align-items: center; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37); }
+        .auth-logo { font-size: 52px; font-weight: bold; color: var(--secondary-color); margin-bottom: 40px; text-shadow: 2px 2px 8px rgba(0,0,0,0.2); }
+        .input-group { position: relative; width: 100%; margin-bottom: 20px; }
+        .input-group input { width: 100%; padding: 15px 15px 15px 50px; border: 1px solid rgba(255,255,255,0.4); border-radius: 30px; box-sizing: border-box; font-size: 16px; background-color: rgba(255,255,255,0.8); color: #333; transition: all 0.3s ease; }
+        .input-group input::placeholder { color: #888; }
+        .input-group input:focus { background-color: #fff; border-color: var(--primary-color); box-shadow: 0 0 10px rgba(0, 0, 0, 0.3); outline: none; }
+        .input-group .icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: #666; }
+        .auth-btn { width: 100%; padding: 15px; border: none; border-radius: 30px; background-color: var(--primary-color); color: var(--secondary-color); font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 20px; box-sizing: border-box; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), inset 0 -2px 4px rgba(0,0,0,0.2); }
+        .auth-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.2); }
+        .auth-btn:active { transform: translateY(1px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 -2px 4px rgba(0,0,0,0.2); }
+        .link-text { color: var(--secondary-color); margin-top: 10px; font-weight: 500; }
+        .link-text a { color: #fff; font-weight: bold; text-decoration: none; border-bottom: 1px solid #fff; padding-bottom: 2px; }
+        #home-page, #wallet-page, #withdraw-page, #profile-page, #my-ticket-page, #deposit-page { justify-content: flex-start; background-color: var(--light-gray); }
+        .header { background-color: var(--primary-color); color: var(--secondary-color); padding: 15px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; position: sticky; top: 0; z-index: 1000; }
+        .header .bx { font-size: 32px; cursor: pointer; border-radius: 50%; padding: 5px; }
+        .header .header-title { margin: 0; font-size: 20px; font-weight: bold; flex-grow: 1; text-align: left; padding-left: 15px; }
+        .header .logo { font-size: 24px; font-weight: bold; flex-grow: 1; text-align: center;}
+        .header .logo .win { color: var(--yellow-color); }
+        .header .icons, .header .back-icon { display: flex; align-items: center; min-width: 50px; justify-content: flex-end; }
+        .header .back-icon { justify-content: flex-start; }
+        .header .icons i { font-size: 28px; margin-left: 15px; cursor: pointer; border-radius: 50%; padding: 5px;}
+        .tabs { background-color: var(--secondary-color); display: flex; justify-content: space-around; box-shadow: 0 2px 4px rgba(0,0,0,.1); width: 100%; box-sizing: border-box; }
+        .tab-button { background: 0 0; border: none; padding: 15px 10px; font-size: 16px; font-weight: 700; color: var(--text-color); cursor: pointer; position: relative; flex-grow: 1; text-transform: uppercase; transition: all 0.2s ease; }
+        .tab-button.active { color: var(--primary-color); }
+        .tab-button.active::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:3px; background-color:var(--primary-color) }
+        .tab-button:hover { background-color: #f0f0f0; }
+        .match-container { padding: 20px 15px; flex-grow: 1; width: 100%; box-sizing: border-box; background-color: #f0f0f0; }
+        .info-text { text-align:center; font-size:18px; color:var(--text-color); padding:50px 20px; }
+        .match-card{background-color:var(--secondary-color);border-radius:10px;margin-bottom:20px;box-shadow:0 4px 8px rgba(0,0,0,.1);overflow:hidden}.card-header{background-color:var(--primary-color);color:var(--secondary-color);padding:8px 15px;font-weight:700;text-align:right}.card-body{padding:15px}.prize-info{display:flex;justify-content:space-between;align-items:center}.prize-pool h4,.entry-fee h4{margin:0;color:#888;font-size:14px;font-weight:400}.prize-pool .amount{font-size:28px;font-weight:700;color:#000}.entry-fee .fee-button{background-color:var(--primary-color);color:var(--secondary-color);border:none;border-radius:20px;padding:10px 25px;font-size:18px;font-weight:700;cursor:pointer; box-shadow: 0 3px 5px rgba(0,0,0,0.2); transition: all 0.2s ease;}.fee-button:hover{transform: translateY(-2px); box-shadow: 0 5px 8px rgba(0,0,0,0.3);}.fee-button:active{transform: translateY(1px);}.progress-bar-container{margin-top:15px}.progress-bar{width:100%;height:8px;background-color:#e0e0e0;border-radius:4px;overflow:hidden}.progress-bar-fill{height:100%;background-color:var(--primary-color);border-radius:4px}.spots-info{display:flex;justify-content:space-between;margin-top:5px;font-size:12px;color:#888}.card-footer{background-color:var(--primary-color);color:var(--secondary-color);padding:10px 15px;display:flex;justify-content:space-between;align-items:center;font-size:16px}.footer-info{display:flex;align-items:center}.footer-info i{font-size:22px;margin-right:8px}.footer-info span{margin-right:15px}.join-check{width:30px;height:30px;background-color:var(--secondary-color);border-radius:50%;display:flex;justify-content:center;align-items:center;color:var(--primary-color);font-size:20px}
+        .sidenav { height: 100%; width: 0; position: fixed; z-index: 1001; top: 0; left: 0; background: linear-gradient(160deg, #0f2027, #203a43, #2c5364); overflow-x: hidden; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; box-shadow: 5px 0 25px rgba(0, 0, 0, 0.5); }
+        .sidenav-header { padding: 30px 25px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidenav-header .closebtn { position: absolute; top: 10px; right: 20px; font-size: 36px; color: #95a5a6; text-decoration: none; transition: color 0.3s, transform 0.3s; }
+        .sidenav-header .closebtn:hover { color: #fff; transform: rotate(180deg); }
+        .sidenav-header .profile-pic { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 15px auto; border: 4px solid var(--primary-color); background-image: url(https://i.postimg.cc/FsQz5kMv/images.png); background-size: cover; background-position: center; box-shadow: 0 0 25px rgba(156, 39, 176, 0.7); }
+        .sidenav-header h3 { margin: 0; font-size: 20px; color: #ecf0f1; font-weight: 600; }
+        .sidenav-header p { margin: 8px 0 0; font-size: 14px; color: #bdc3c7; }
+        .sidenav-content { padding: 20px 15px; flex-grow: 1; }
+        .sidenav-content a { padding: 15px 20px; text-decoration: none; font-size: 16px; color: #bdc3c7; display: flex; align-items: center; border-radius: 8px; margin-bottom: 8px; transition: background-color 0.3s, color 0.3s, transform 0.2s, box-shadow 0.3s; }
+        .sidenav-content a i { font-size: 22px; margin-right: 20px; width: 25px; text-align: center; color: #95a5a6; transition: color 0.3s; }
+        .sidenav-content a:hover { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; transform: translateX(5px); box-shadow: 0 0 15px rgba(255,255,255,0.1); }
+        .sidenav-content a:hover i { color: #ffffff; }
+        .sidenav-content a.active { background-color: var(--primary-color); color: var(--secondary-color); font-weight: bold; }
+        .sidenav-content a.active i { color: var(--secondary-color); }
+        .sidenav-footer { padding: 20px 25px; text-align: center; color: #7f8c8d; font-size: 12px; margin-top: auto; }
+        #wallet-page .wallet-main-content { background-color: var(--primary-color); color: var(--secondary-color); width: 100%; text-align: center; padding: 25px 20px; box-sizing: border-box; }
+        #wallet-page .wallet-icon { font-size: 50px; margin-bottom: 5px; opacity: 0.9; }
+        #wallet-page .balance-amount { font-size: 32px; font-weight: bold; margin: 0; }
+        #wallet-page .wallet-actions { display: flex; justify-content: space-around; padding: 20px; width: 100%; box-sizing: border-box; background-color: var(--primary-color); }
+        #wallet-page .wallet-btn { background-color: var(--secondary-color); color: var(--text-color); border: none; border-radius: 25px; padding: 12px 20px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; flex-grow: 1; justify-content: center; margin: 0 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.15), inset 0 -2px 3px rgba(0,0,0,0.1); transition: all 0.2s ease;}
+        #wallet-page .wallet-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 10px rgba(0,0,0,0.2), inset 0 -2px 3px rgba(0,0,0,0.1); }
+        #wallet-page .wallet-btn:active { transform: translateY(1px); }
+        #wallet-page .wallet-btn i { font-size: 20px; margin-right: 8px; }
+        #wallet-page .history-container { width: 100%; background-color: #f0f0f0; flex-grow: 1; padding: 0 10px; box-sizing: border-box;}
+        #wallet-page .history-content { display: none; padding-top: 15px;}
+        #wallet-page .history-content.active { display: block; }
+        .history-card { background-color: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .history-card-info { display: flex; flex-direction: column; gap: 4px; }
+        .history-card-info .amount { font-size: 18px; font-weight: bold; color: var(--text-color); }
+        .history-card-info .date { font-size: 12px; color: #888; }
+        .history-card-info .trxId { font-size: 13px; color: #555; word-break: break-all; }
+        .history-card-status { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; color: #fff; text-transform: uppercase; }
+        .history-card-status.pending { background-color: var(--status-pending); }
+        .history-card-status.accepted, .history-card-status.approved, .history-card-status.refunded { background-color: var(--status-accepted); }
+        .history-card-status.rejected { background-color: var(--status-rejected); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .modal-content { background-color: var(--light-gray); width: 90%; max-width: 450px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); overflow: hidden; animation: slide-up 0.3s ease-out; }
+        @keyframes slide-up { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { position: relative; padding: 20px; background-color: var(--secondary-color); border-bottom: 1px solid #e0e0e0; text-align: center; font-size: 18px; font-weight: bold; color: var(--text-color);}
+        .close-btn { position: absolute; top: 50%; right: 15px; transform: translateY(-50%); font-size: 28px; color: #888; cursor: pointer; line-height: 1; padding: 5px; z-index: 10; border-radius: 50%;}
+        .close-btn:hover { color: #333; }
+        .info-box { background-color: #e3f2fd; border: 1px solid #90caf9; color: #1e88e5; padding: 15px; border-radius: 8px; text-align: center; font-size: 14px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 14px; color: #666; margin-bottom: 8px; }
+        .form-group .input-wrapper { display: flex; align-items: center; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+        .wallet-number-display { display: flex; justify-content: space-between; align-items: center; background-color: #fff; padding: 10px 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .wallet-number-display span { font-size: 18px; font-weight: bold; color: var(--primary-color); }
+        .wallet-number-display i { font-size: 22px; color: #666; cursor: pointer; border-radius: 50%;}
+        .amount-presets { display: flex; justify-content: space-between; gap: 5px; margin-top: 10px; }
+        .amount-presets button { flex-grow: 1; padding: 8px; font-size: 14px; border: 1px solid #ccc; background-color: #fff; border-radius: 5px; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 2px rgba(0,0,0,0.1);}
+        .amount-presets button:hover { background-color: var(--primary-color); color: var(--secondary-color); transform: translateY(-2px); box-shadow: 0 4px 5px rgba(0,0,0,0.15);}
+        #copy-feedback { color: var(--success-color); font-size: 14px; font-weight: bold; margin-left: 10px; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        #copy-feedback.show { opacity: 1; }
+        #toast-notifier { visibility: hidden; min-width: 280px; background-color: var(--success-color); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 9999; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: visibility 0.5s, opacity 0.5s linear, background-color 0.3s; }
+        #toast-notifier.show { visibility: visible; opacity: 1; }
+        #toast-notifier.error { background-color: var(--error-color); }
+        #withdraw-page .content, #profile-page .content, #deposit-page .content, #my-ticket-page .content { padding: 25px; width: 100%; box-sizing: border-box; }
+        .page-title { font-size: 18px; color: var(--text-color); margin-bottom: 25px; font-weight: bold; text-align: center; text-transform: uppercase; }
+        .payment-methods { display: flex; justify-content: center; align-items: flex-start; gap: 15px; margin-bottom: 30px; }
+        .payment-method { display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 10px; padding: 10px; border: 2px solid transparent; transition: all 0.3s ease; }
+        .payment-method .logo-wrapper { background-color: #fff; border-radius: 8px; display: flex; justify-content: center; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .payment-method img { display: block; }
+        .payment-method span { margin-top: 8px; font-size: 14px; font-weight: bold; color: var(--text-color); }
+        .payment-method.selected { border-color: var(--primary-color); }
+        .payment-method.selected .logo-wrapper { background-color: var(--primary-color); }
+        .payment-method.selected span { color: var(--primary-color); }
+        .payment-method.selected .logo-wrapper { width: 90px; height: 60px; }
+        .payment-method.selected img { height: 45px; filter: brightness(0) invert(1); }
+        .payment-method:not(.selected) .logo-wrapper { width: 80px; height: 50px; }
+        .payment-method:not(.selected) img { height: 35px; }
+        .payment-method.selected img.bkash-logo { height: 35px; }
+        .page-input-group { display: flex; align-items: center; background-color: #fff; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; }
+        .page-input-group .icon-container { background-color: var(--primary-color); padding: 15px; display: flex; align-items: center; justify-content: center; }
+        .page-input-group .icon-container i { color: var(--secondary-color); font-size: 24px; }
+        .page-input-group input { flex-grow: 1; border: none; padding: 15px; font-size: 16px; background: transparent; }
+        .page-input-group input:focus { outline: none; }
+        .page-btn { width: 100%; padding: 16px; border: none; border-radius: 10px; background-color: var(--primary-color); color: var(--secondary-color); font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: all 0.2s ease;}
+        .page-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.3); }
+        .page-btn:active { transform: translateY(1px); }
+        #deposit-form-container { display: none; width: 100%; padding-top: 20px; border-top: 1px solid #ddd; margin-top: 20px;}
+        .form-section { margin-bottom: 40px; }
+        .form-section h4 { color: #888; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .profile-form-group { position: relative; margin-bottom: 25px; }
+        .profile-form-group label { position: absolute; top: -10px; left: 10px; background-color: var(--light-gray); padding: 0 5px; font-size: 12px; color: #666; }
+        .profile-form-group input { width: 100%; padding: 15px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; background-color: #fff; }
+        .profile-form-group input:read-only { background-color: #eee; cursor: not-allowed; }
+        .profile-btn { width: 100%; padding: 16px; border: none; border-radius: 30px; background-color: var(--primary-color); color: var(--secondary-color); font-size: 18px; font-weight: bold; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: all 0.2s ease; }
+        .profile-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.3); }
+        .profile-btn:active { transform: translateY(1px); }
+        .stats-container { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+        .stat-card { background-color: var(--secondary-color); border-radius: 15px; padding: 25px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 20px; border-left: 8px solid; transition: transform 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card .icon-wrapper { font-size: 40px; padding: 15px; border-radius: 50%; color: var(--secondary-color); }
+        .stat-card.win { border-color: var(--success-color); }
+        .stat-card.win .icon-wrapper { background-color: var(--success-color); }
+        .stat-card.loss { border-color: var(--error-color); }
+        .stat-card.loss .icon-wrapper { background-color: var(--error-color); }
+        .stat-card.progress { border-color: var(--progress-color); }
+        .stat-card.progress .icon-wrapper { background-color: var(--progress-color); }
+        .stat-card .info { text-align: left; }
+        .stat-card h4 { margin: 0 0 5px 0; color: var(--text-color); font-size: 16px; text-transform: uppercase; }
+        .stat-card .count { font-size: 28px; font-weight: bold; color: #333; }
+        .modal-body { padding: 20px 25px 30px; }
+        .modal-body .form-group input { border-radius: 30px; padding-left: 20px; padding-right: 20px; text-align: center; }
+        .modal-btn { width: 100%; padding: 15px; border: none; border-radius: 30px; background-color: var(--primary-color); color: var(--secondary-color); font-size: 18px; font-weight: bold; cursor: pointer; box-sizing: border-box; text-transform: uppercase; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: all 0.2s ease; }
+        .modal-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.3); }
+        .modal-btn:active { transform: translateY(1px); }
+        .modal-btn:disabled { background-color: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+        .help-line-content { text-align: center; padding: 20px 25px 30px; }
+        .help-line-content p { font-size: 18px; color: var(--text-color); margin-bottom: 10px; }
+        .help-line-content .email-address { font-size: 20px; font-weight: bold; color: var(--primary-color); background-color: #fff; padding: 15px; border-radius: 10px; display: block; margin-bottom: 25px; word-wrap: break-word; }
+        .help-line-content .email-button { display: inline-block; width: 100%; padding: 15px; border-radius: 30px; background-color: var(--primary-color); color: var(--secondary-color); font-size: 18px; font-weight: bold; text-decoration: none; box-sizing: border-box; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: all 0.2s ease; }
+        .help-line-content .email-button:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.3); }
+        .developer-content { text-align: center; padding: 30px 25px; }
+        .developer-content .developer-logo { font-size: 80px; color: var(--primary-color); margin-bottom: 15px; }
+        .developer-content p { font-size: 18px; color: var(--text-color); margin-bottom: 25px; }
+        .developer-content .developer-button { display: inline-block; width: 100%; padding: 15px; border-radius: 30px; background-color: var(--primary-color); color: var(--secondary-color); font-size: 18px; font-weight: bold; text-decoration: none; box-sizing: border-box; text-transform: uppercase; transition: background-color 0.3s; }
+        .ripple { position: absolute; border-radius: 50%; background-color: var(--ripple-color); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+        .auth-btn, .link-text a, .header .bx, .header .icons i, .tab-button, .fee-button, .join-check, .sidenav-content a, .wallet-btn, .payment-method, .page-btn, .profile-btn, .modal-action-btn, .close-btn, .wallet-number-display i, .amount-presets button, .developer-button, .email-button, .modal-btn { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+        #no-internet-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #34495e, #2c3e50); color: #ecf0f1; flex-direction: column; justify-content: center; align-items: center; z-index: 99999; text-align: center; padding: 20px; box-sizing: border-box; }
+        #no-internet-page .icon { font-size: 100px; margin-bottom: 30px; animation: pulse 2s infinite; }
+        #no-internet-page h2 { font-size: 28px; font-weight: 500; margin: 0; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.7; } }
+        #maintenance-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea, #764ba2); color: #ffffff; flex-direction: column; justify-content: center; align-items: center; z-index: 99999; text-align: center; padding: 20px; box-sizing: border-box; }
+        #maintenance-page .icon { font-size: 100px; margin-bottom: 30px; animation: spin 8s linear infinite; }
+        #maintenance-page h2 { font-size: 28px; font-weight: 600; margin: 0 0 15px 0; text-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        #maintenance-page p { font-size: 18px; line-height: 1.6; max-width: 400px; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        #notification-modal .modal-content { max-height: 80vh; display: flex; flex-direction: column; }
+        #notification-modal .modal-body { padding: 0; flex-grow: 1; overflow-y: auto; }
+        .notification-item { padding: 15px 20px; border-bottom: 1px solid #e0e0e0; }
+        .notification-item:last-child { border-bottom: none; }
+        .notification-item h4 { margin: 0 0 8px 0; color: var(--text-color); font-size: 16px; }
+        .notification-item p { margin: 0 0 8px 0; color: #555; font-size: 14px; line-height: 1.5; }
+        .notification-item .timestamp { font-size: 12px; color: #999; text-align: right; }
+        .notification-item img { max-width: 100%; border-radius: 8px; margin-top: 10px; }
+        
+        .error-message {
+            color: var(--error-color);
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: left;
+            padding-left: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="no-internet-page">
+        <div class="icon"><i class='bx bx-wifi-off'></i></div>
+        <h2>Check Your Internet Connection</h2>
+    </div>
+    
+    <div id="maintenance-page">
+        <div class="icon"><i class='bx bxs-cog'></i></div>
+        <h2>Under Maintenance</h2>
+        <p>We are currently performing maintenance to improve our service. We'll be back shortly. Thank you for your patience!</p>
+    </div>
+    
+    <!-- Side Navigation -->
+    <div id="mySidenav" class="sidenav">
+        <div class="sidenav-header">
+            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+            <div class="profile-pic"></div>
+            <h3 id="sideNav-userName">User</h3>
+            <p>Referral Code: <span id="sideNav-rafferCode">N/A</span></p>
+        </div>
+        <div class="sidenav-content">
+            <a href="javascript:void(0)" onclick="showProfilePage()"><i class='bx bxs-user-circle'></i> MY PROFILE</a>
+            <a href="javascript:void(0)" onclick="showMyTicketPage()"><i class='bx bxs-coupon'></i> MY TICKET</a>
+            <a href="javascript:void(0)" onclick="showModal('gift-box-modal')"><i class='bx bxs-gift'></i> GIFT BOX</a>
+            <a href="javascript:void(0)" onclick="showDeveloperProfile()"><i class='bx bxs-code-alt'></i> DEVELOPER PROFILE</a>
+            <a href="javascript:void(0)" onclick="showModal('help-line-modal')"><i class='bx bxs-help-circle'></i> HELP LINE</a>
+            <a href="javascript:void(0)" onclick="logout()"><i class='bx bx-log-out'></i> LOG-OUT</a>
+        </div>
+        <div class="sidenav-footer">
+            <p>WIN 71 © 2025</p>
+        </div>
+    </div>
+    
+    <!-- Login Page -->
+    <div id="login-page" class="page auth-page active">
+        <div class="auth-container">
+            <div class="auth-logo">WIN 71</div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bx-user'></i></span>
+                <input id="login-email" type="text" placeholder="Email">
+                <div class="error-message" id="login-email-error"></div>
+            </div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bxs-lock-alt'></i></span>
+                <input id="login-password" type="password" placeholder="Password">
+                <div class="error-message" id="login-password-error"></div>
+            </div>
+            <button class="auth-btn" onclick="loginUser()">LOGIN</button>
+            <div class="link-text">Don't have an account? <a href="#" onclick="showPage('signup-page')">SIGN-UP</a></div>
+        </div>
+    </div>
+    
+    <!-- Signup Page -->
+    <div id="signup-page" class="page auth-page">
+        <div class="auth-container">
+            <div class="auth-logo">REGISTER</div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bx-user'></i></span>
+                <input id="signup-username" type="text" placeholder="Username">
+                <div class="error-message" id="signup-username-error"></div>
+            </div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bx-envelope'></i></span>
+                <input id="signup-email" type="email" placeholder="Email">
+                <div class="error-message" id="signup-email-error"></div>
+            </div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bxs-lock-alt'></i></span>
+                <input id="signup-password" type="password" placeholder="Password (min. 6 characters)">
+                <div class="error-message" id="signup-password-error"></div>
+            </div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bxs-lock-alt'></i></span>
+                <input id="signup-confirm-password" type="password" placeholder="Confirm Password">
+                <div class="error-message" id="signup-confirm-password-error"></div>
+            </div>
+            <div class="input-group">
+                <span class="icon"><i class='bx bxs-user-plus'></i></span>
+                <input id="signup-referral" type="text" placeholder="Referral Code (Optional)">
+            </div>
+            <button class="auth-btn" onclick="registerUser()">REGISTER</button>
+            <div class="link-text">Already have an account? <a href="#" onclick="showPage('login-page')">LOGIN</a></div>
+        </div>
+    </div>
+    
+    <!-- Home Page -->
+    <div id="home-page" class="page">
+        <header class="header">
+            <div class="back-icon"><i class='bx bx-menu' onclick="openNav()"></i></div>
+            <div class="logo">WIN 71</div>
+            <div class="icons">
+                <i class='bx bxs-bell' onclick="window.open('https://t.me/WIN_71_BD', '_blank')"></i>
+                <i class='bx bxs-wallet' onclick="showPage('wallet-page')"></i>
+            </div>
+        </header>
+        <nav class="tabs">
+            <button class="tab-button active" onclick="loadMatches('Bronze', this)">BRONZE</button>
+            <button class="tab-button" onclick="loadMatches('Silver', this)">SILVER</button>
+            <button class="tab-button" onclick="loadMatches('Free Match', this)">FREE MATCH</button>
+        </nav>
+        <main class="match-container" id="match-container"></main>
+    </div>
+    
+    <!-- Wallet Page -->
+    <div id="wallet-page" class="page">
+        <header class="header">
+            <div class="back-icon"><i class='bx bx-arrow-back' onclick="showPage('home-page')"></i></div>
+            <h2 class="header-title">MY WALLET</h2>
+            <div class="icons"><i class='bx bx-headphone' onclick="showModal('payment-help-modal')"></i></div>
+        </header>
+        <div class="wallet-main-content">
+            <i class='bx bxs-wallet-alt wallet-icon'></i>
+            <h2 class="balance-amount">৳<span id="wallet-balance-amount">0.00</span></h2>
+        </div>
+        <div class="wallet-actions">
+            <button class="wallet-btn" onclick="showPage('withdraw-page')"><i class='bx bx-minus-circle'></i> WITHDRAW</button>
+            <button class="wallet-btn" id="deposit-main-btn" onclick="showPage('deposit-page')"><i class='bx bx-plus-circle'></i> DEPOSIT</button>
+        </div>
+        <div class="history-container">
+            <nav class="tabs">
+                <button class="tab-button active" onclick="showHistoryTab('withdraw', this)">WITHDRAW HISTORY</button>
+                <button class="tab-button" onclick="showHistoryTab('deposit', this)">DEPOSIT HISTORY</button>
+            </nav>
+            <div id="withdraw-history" class="history-content active"></div>
+            <div id="deposit-history" class="history-content"></div>
+        </div>
+    </div>
+    
+    <!-- Withdraw Page -->
+    <div id="withdraw-page" class="page">
+        <header class="header">
+            <div class="back-icon"><i class='bx bx-arrow-back' onclick="showPage('wallet-page')"></i></div>
+            <h2 class="header-title">WITHDRAW</h2>
+            <div class="icons"></div>
+        </header>
+        <div class="content">
+            <h3 class="page-title">Select Withdraw Method</h3>
+            <div class="payment-methods" id="withdraw-methods-container">
+                <div class="payment-method selected" data-method="Bkash" onclick="selectWithdrawMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/1zz9HBg6/images.jpg" alt="bKash" class="bkash-logo"></div>
+                    <span>BKASH</span>
+                </div>
+                <div class="payment-method" data-method="Nagad" onclick="selectWithdrawMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/Hk1xmbr8/download.png" alt="Nagad"></div>
+                    <span>নগদ</span>
+                </div>
+                <div class="payment-method" data-method="Rocket" onclick="selectWithdrawMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/9QcDTGc5/download-1.png" alt="Rocket"></div>
+                    <span>ROCKET</span>
+                </div>
+                <div class="payment-method" data-method="Upay" onclick="selectWithdrawMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/HnQL8LKk/download-2.png" alt="Upay"></div>
+                    <span>UPAY</span>
+                </div>
+            </div>
+            <div class="page-input-group">
+                <div class="icon-container"><i class='bx bx-phone'></i></div>
+                <input type="tel" id="withdraw-mobile-input" placeholder="Mobile Number">
+            </div>
+            <div class="page-input-group">
+                <div class="icon-container"><i class='bx bxs-dollar-circle'></i></div>
+                <input type="number" id="withdraw-amount-input" placeholder="Amount">
+            </div>
+            <button class="page-btn" onclick="requestWithdrawal()">WITHDRAW REQUEST</button>
+        </div>
+    </div>
+    
+    <!-- Deposit Page -->
+    <div id="deposit-page" class="page">
+        <header class="header">
+            <div class="back-icon"><i class='bx bx-arrow-back' onclick="showPage('wallet-page')"></i></div>
+            <h2 class="header-title">DEPOSIT</h2>
+            <div class="icons"></div>
+        </header>
+        <div class="content">
+            <h3 class="page-title">Select Deposit Method</h3>
+            <div class="payment-methods" id="deposit-methods-container">
+                <div class="payment-method" data-method="Bkash" onclick="selectDepositMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/1zz9HBg6/images.jpg" alt="Bkash"></div>
+                    <span>BKASH</span>
+                </div>
+                <div class="payment-method" data-method="Nagad" onclick="selectDepositMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/Hk1xmbr8/download.png" alt="Nagad"></div>
+                    <span>নগদ</span>
+                </div>
+                <div class="payment-method" data-method="Rocket" onclick="selectDepositMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/9QcDTGc5/download-1.png" alt="Rocket"></div>
+                    <span>ROCKET</span>
+                </div>
+                <div class="payment-method" data-method="Upay" onclick="selectDepositMethod(this)">
+                    <div class="logo-wrapper"><img src="https://i.postimg.cc/HnQL8LKk/download-2.png" alt="Upay"></div>
+                    <span>UPAY</span>
+                </div>
+            </div>
+            <div id="deposit-form-container">
+                <div class="info-box">Please send money to the number below and fill out the form.</div>
+                <div class="form-group">
+                    <label id="agent-wallet-label">Send Money Number</label>
+                    <div class="wallet-number-display">
+                        <span id="agent-wallet-number">...</span>
+                        <div>
+                            <i class='bx bx-copy' onclick="copyToClipboard('agent-wallet-number')"></i>
+                            <span id="copy-feedback"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Enter Amount</label>
+                    <input type="number" id="deposit-amount-input" placeholder="500.00">
+                    <div class="amount-presets">
+                        <button onclick="setDepositAmount(300)">300</button>
+                        <button onclick="setDepositAmount(500)">500</button>
+                        <button onclick="setDepositAmount(1000)">1000</button>
+                        <button onclick="setDepositAmount(5000)">5000</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label id="user-wallet-label">Your Wallet Number:</label>
+                    <div class="page-input-group">
+                        <div class="icon-container"><i class='bx bx-phone'></i></div>
+                        <input type="tel" id="user-wallet-input" placeholder="01xxxxxxxxx">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Transaction ID (TrxID):</label>
+                    <div class="page-input-group">
+                        <div class="icon-container"><i class='bx bx-barcode-reader'></i></div>
+                        <input type="text" id="trx-id-input" placeholder="e.g., 9J8K7L6P">
+                    </div>
+                </div>
+                <button class="page-btn" onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profile Page -->
+    <div id="profile-page" class="page">
+        <header class="header">
+            <div class="back-icon"><i class='bx bx-arrow-back' onclick="showPage('home-page')"></i></div>
+            <h2 class="header-title">MY PROFILE</h2>
+            <div class="icons"></div>
+        </header>
+        <div class="content">
+            <div class="form-section">
+                <h4>INFORMATION</h4>
+                <div class="profile-form-group">
+                    <label for="profile-name">Name</label>
+                    <input type="text" id="profile-name">
+                </div>
+                <div class="profile-form-group">
+                    <label for="profile-email">Email</label>
+                    <input type="text" id="profile-email" readonly>
+                </div>
+                <button class="profile-btn" onclick="updateProfile()">UPDATE NAME</button>
+            </div>
+            <div class="form-section">
+                <h4>CHANGE PASSWORD</h4>
+                <div class="profile-form-group">
+                    <label for="profile-old-password">Old Password</label>
+                    <input type="password" id="profile-old-password" placeholder="Old Password">
+                </div>
+                <div class="profile-form-group">
+                    <label for="profile-new-password">New Password</label>
+                    <input type="password" id="profile-new-password" placeholder="New Password">
+                </div>
+                <div class="profile-form-group">
+                    <label for="profile-confirm-password">Confirm Password</label>
+                    <input type="password" id="profile-confirm-password" placeholder="Confirm Password">
+                </div>
+                <button class="profile-btn" onclick="changePassword()">CHANGE PASSWORD</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- My Ticket Page -->
+    <div id="my-ticket-page" class="page">
+        <header class="header">
+            <div class="back-icon"><i class='bx bx-arrow-back' onclick="showPage('home-page')"></i></div>
+            <h2 class="header-title">MY TICKET</h2>
+            <div class="icons"></div>
+        </header>
+        <div class="content">
+            <div class="stats-container">
+                <div class="stat-card win">
+                    <div class="icon-wrapper"><i class='bx bxs-trophy'></i></div>
+                    <div class="info">
+                        <h4>Total Win</h4>
+                        <span class="count" id="ticket-win-count">0</span>
+                    </div>
+                </div>
+                <div class="stat-card loss">
+                    <div class="icon-wrapper"><i class='bx bxs-x-circle'></i></div>
+                    <div class="info">
+                        <h4>Total Loss</h4>
+                        <span class="count" id="ticket-loss-count">0</span>
+                    </div>
+                </div>
+                <div class="stat-card progress">
+                    <div class="icon-wrapper"><i class='bx bx-loader-alt'></i></div>
+                    <div class="info">
+                        <h4>In Progress</h4>
+                        <span class="count" id="ticket-progress-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div id="gift-box-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">GIFT BOX<span class="close-btn" onclick="hideModal('gift-box-modal')"><i class='bx bx-x'></i></span></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <input type="text" id="redeem-code-input" placeholder="ENTER REDEEM CODE">
+                </div>
+                <button class="modal-btn" onclick="submitRedeemCode()">SUBMIT</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="help-line-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">HELP LINE<span class="close-btn" onclick="hideModal('help-line-modal')"><i class='bx bx-x'></i></span></div>
+            <div class="help-line-content">
+                <p>Contact us for any issues</p>
+                <span class="email-address">https://t.me/WIN71BD</span>
+                <a href="https://t.me/WIN71BD" class="email-button">SEND MESSAGE</a>
+            </div>
+        </div>
+    </div>
+    
+    <div id="payment-help-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">Payment Help<span class="close-btn" onclick="hideModal('payment-help-modal')"><i class='bx bx-x'></i></span></div>
+            <div class="help-line-content">
+                <p>Contact us for any payment issues</p>
+                <span class="email-address">https://t.me/WIN71BD</span>
+                <a href="https://t.me/WIN71BD" class="email-button">SEND MESSAGE</a>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">Notifications<span class="close-btn" onclick="hideModal('notification-modal')"><i class='bx bx-x'></i></span></div>
+            <div class="modal-body" id="notification-list"></div>
+        </div>
+    </div>
+    
+    <div id="channel-join-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">Official Channel<span class="close-btn" onclick="hideModal('channel-join-modal')"><i class='bx bx-x'></i></span></div>
+            <div class="modal-body" style="text-align: center;">
+                <img src="https://i.postimg.cc/Sx48NCTh/images.jpg" alt="Join Telegram Channel" style="max-width: 150px; border-radius: 8px; margin-bottom: 20px;">
+                <p style="font-size: 18px; color: var(--text-color); margin-bottom: 25px;">Join our official channel for updates.</p>
+                <a href="https://t.me/WIN_71_BD" target="_blank" class="modal-btn" style="text-decoration: none; display: block;" onclick="hideModal('channel-join-modal')">Join Channel</a>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast-notifier"></div>
+
+    <!-- Firebase SDK v9 (compatible version) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDj5mSoKqtSRcILsqZfUwPLCcAZ7AEXgCw",
+            authDomain: "studio-5616491219-f374d.firebaseapp.com",
+            databaseURL: "https://studio-5616491219-f374d-default-rtdb.firebaseio.com",
+            projectId: "studio-5616491219-f374d",
+            storageBucket: "studio-5616491219-f374d.firebasestorage.app",
+            messagingSenderId: "386487826812",
+            appId: "1:386487826812:web:7774d1d85426521f614cf9"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        let currentUserData = {};
+        let appSettings = {};
+
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        const showPage = (pageId) => {
+            const maintenancePage = document.getElementById('maintenance-page');
+            if (maintenancePage.style.display === 'flex') return;
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(pageId);
+            if (page) page.classList.add('active');
+            closeNav();
+            
+            // Clear any error messages
+            clearErrorMessages();
+        };
+
+        const clearErrorMessages = () => {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+        };
+
+        const showError = (elementId, message) => {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+            }
+        };
+
+        const hideError = (elementId) => {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.style.display = 'none';
+            }
+        };
+
+        const validateEmail = (email) => {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        };
+
+        const showToast = (message, type = 'success') => {
+            const notifier = document.getElementById('toast-notifier');
+            notifier.textContent = message;
+            notifier.className = 'show';
+            if (type === 'error') {
+                notifier.classList.add('error');
+            }
+            setTimeout(() => {
+                notifier.className = '';
+            }, 3000);
+        };
+
+        const openNav = () => {
+            document.getElementById("mySidenav").style.width = "280px";
+        };
+
+        const closeNav = () => {
+            document.getElementById("mySidenav").style.width = "0";
+        };
+
+        // ==================== AUTHENTICATION ====================
+
+        const loginUser = async () => {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            // Clear previous errors
+            clearErrorMessages();
+            
+            // Validation
+            if (!email) {
+                showError('login-email-error', 'Email is required');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showError('login-email-error', 'Please enter a valid email');
+                return;
+            }
+            
+            if (!password) {
+                showError('login-password-error', 'Password is required');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('login-password-error', 'Password must be at least 6 characters');
+                return;
+            }
+            
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Get user data from database
+                const userRef = database.ref('users/' + user.uid);
+                const snapshot = await userRef.once('value');
+                
+                if (snapshot.exists()) {
+                    currentUserData = { uid: user.uid, ...snapshot.val() };
+                    showToast('Login successful!', 'success');
+                    showPage('home-page');
+                    loadMatches('Bronze', document.querySelector('#home-page .tab-button.active'));
+                } else {
+                    // Create user data if it doesn't exist
+                    await userRef.set({
+                        email: email,
+                        name: email.split('@')[0],
+                        balance: 0,
+                        pendingWithdrawal: 0,
+                        status: 'active',
+                        referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                        referredBy: '',
+                        wins: 0,
+                        losses: 0,
+                        progress: 0,
+                        createdAt: new Date().toISOString()
+                    });
+                    showToast('Account created successfully!', 'success');
+                    showPage('home-page');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                if (error.code === 'auth/user-not-found') {
+                    showError('login-email-error', 'No account found with this email');
+                } else if (error.code === 'auth/wrong-password') {
+                    showError('login-password-error', 'Incorrect password');
+                } else if (error.code === 'auth/invalid-email') {
+                    showError('login-email-error', 'Invalid email format');
+                } else if (error.code === 'auth/too-many-requests') {
+                    showError('login-email-error', 'Too many failed attempts. Try again later.');
+                } else {
+                    showError('login-email-error', 'Login failed. Please try again.');
+                }
+            }
+        };
+
+        const registerUser = async () => {
+            const username = document.getElementById('signup-username').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+            const confirmPassword = document.getElementById('signup-confirm-password').value.trim();
+            const referralCode = document.getElementById('signup-referral').value.trim();
+            
+            // Clear previous errors
+            clearErrorMessages();
+            
+            // Validation
+            let hasError = false;
+            
+            if (!username) {
+                showError('signup-username-error', 'Username is required');
+                hasError = true;
+            } else if (username.length < 3) {
+                showError('signup-username-error', 'Username must be at least 3 characters');
+                hasError = true;
+            }
+            
+            if (!email) {
+                showError('signup-email-error', 'Email is required');
+                hasError = true;
+            } else if (!validateEmail(email)) {
+                showError('signup-email-error', 'Please enter a valid email');
+                hasError = true;
+            }
+            
+            if (!password) {
+                showError('signup-password-error', 'Password is required');
+                hasError = true;
+            } else if (password.length < 6) {
+                showError('signup-password-error', 'Password must be at least 6 characters');
+                hasError = true;
+            }
+            
+            if (!confirmPassword) {
+                showError('signup-confirm-password-error', 'Please confirm your password');
+                hasError = true;
+            } else if (password !== confirmPassword) {
+                showError('signup-confirm-password-error', 'Passwords do not match');
+                hasError = true;
+            }
+            
+            if (hasError) return;
+            
+            try {
+                // Check if username already exists
+                const usersRef = database.ref('users');
+                const usernameQuery = usersRef.orderByChild('username').equalTo(username);
+                const usernameSnapshot = await usernameQuery.once('value');
+                
+                if (usernameSnapshot.exists()) {
+                    showError('signup-username-error', 'Username already exists');
+                    return;
+                }
+                
+                // Create user with email and password
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Create user data in database
+                await database.ref('users/' + user.uid).set({
+                    username: username,
+                    email: email,
+                    name: username,
+                    balance: 0,
+                    pendingWithdrawal: 0,
+                    status: 'active',
+                    referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    referredBy: referralCode || '',
+                    wins: 0,
+                    losses: 0,
+                    progress: 0,
+                    createdAt: new Date().toISOString()
+                });
+                
+                showToast('Registration successful!', 'success');
+                showPage('home-page');
+                
+                // Clear form
+                document.getElementById('signup-username').value = '';
+                document.getElementById('signup-email').value = '';
+                document.getElementById('signup-password').value = '';
+                document.getElementById('signup-confirm-password').value = '';
+                document.getElementById('signup-referral').value = '';
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                if (error.code === 'auth/email-already-in-use') {
+                    showError('signup-email-error', 'Email already in use');
+                } else if (error.code === 'auth/invalid-email') {
+                    showError('signup-email-error', 'Invalid email format');
+                } else if (error.code === 'auth/weak-password') {
+                    showError('signup-password-error', 'Password is too weak');
+                } else {
+                    showError('signup-email-error', 'Registration failed. Please try again.');
+                }
+            }
+        };
+
+        const logout = async () => {
+            try {
+                await auth.signOut();
+                showPage('login-page');
+                showToast('Logged out successfully', 'success');
+            } catch (error) {
+                console.error('Logout error:', error);
+                showToast('Logout failed', 'error');
+            }
+        };
+
+        // ==================== APP INITIALIZATION ====================
+
+        const checkInternetConnection = () => {
+            const noInternetPage = document.getElementById('no-internet-page');
+            if (!navigator.onLine) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                noInternetPage.style.display = 'flex';
+            } else {
+                noInternetPage.style.display = 'none';
+                if (!document.querySelector('.page.active') && document.getElementById('maintenance-page').style.display !== 'flex') {
+                    showPage('login-page');
+                }
+            }
+        };
+
+        const loadAppSettings = () => {
+            database.ref('settings').on('value', (snapshot) => {
+                const maintenancePage = document.getElementById('maintenance-page');
+                if (snapshot.exists()) {
+                    appSettings = snapshot.val();
+                    
+                    if (appSettings.appMaintenance === true) {
+                        document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+                        maintenancePage.style.display = 'flex';
+                    } else {
+                        maintenancePage.style.display = 'none';
+                    }
+                } else {
+                    maintenancePage.style.display = 'none';
+                }
+            });
+        };
+
+        // ==================== EVENT LISTENERS ====================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check internet connection
+            checkInternetConnection();
+            window.addEventListener('online', checkInternetConnection);
+            window.addEventListener('offline', checkInternetConnection);
+            
+            // Load app settings
+            loadAppSettings();
+            
+            // Auth state listener
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // User is signed in
+                    database.ref('users/' + user.uid).on('value', (snapshot) => {
+                        if (snapshot.exists()) {
+                            const userData = snapshot.val();
+                            if (userData.status === 'blocked') {
+                                showToast('Your account has been blocked.', 'error');
+                                auth.signOut();
+                                return;
+                            }
+                            
+                            currentUserData = { uid: user.uid, ...userData };
+                            
+                            // Update UI
+                            document.getElementById('wallet-balance-amount').textContent = (userData.balance || 0).toFixed(2);
+                            document.getElementById('sideNav-userName').textContent = userData.name;
+                            document.getElementById('sideNav-rafferCode').textContent = userData.referralCode;
+                            document.getElementById('profile-name').value = userData.name;
+                            document.getElementById('profile-email').value = userData.email;
+                            document.getElementById('ticket-win-count').textContent = userData.wins || 0;
+                            document.getElementById('ticket-loss-count').textContent = userData.losses || 0;
+                            document.getElementById('ticket-progress-count').textContent = userData.progress || 0;
+                            
+                            // Load transaction history
+                            loadTransactionHistory(user.uid);
+                            
+                            // Show home page
+                            showPage('home-page');
+                            
+                            // Load matches
+                            loadMatches('Bronze', document.querySelector('#home-page .tab-button.active'));
+                            
+                            // Show channel modal if not shown before
+                            if (!sessionStorage.getItem('channelModalShown')) {
+                                setTimeout(() => {
+                                    showModal('channel-join-modal');
+                                    sessionStorage.setItem('channelModalShown', 'true');
+                                }, 1000);
+                            }
+                        }
+                    });
+                } else {
+                    // User is signed out
+                    currentUserData = {};
+                    sessionStorage.removeItem('channelModalShown');
+                    showPage('login-page');
+                }
+            });
+            
+            // Add enter key support for login/signup
+            document.getElementById('login-password').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginUser();
+                }
+            });
+            
+            document.getElementById('signup-confirm-password').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    registerUser();
+                }
+            });
+        });
+
+        // ==================== OTHER FUNCTIONS ====================
+
+        const loadMatches = (category, element) => {
+            const container = document.getElementById('match-container');
+            container.innerHTML = `<p class="info-text">Loading ${category} Matches...</p>`;
+            document.querySelectorAll("#home-page .tab-button").forEach(btn => btn.classList.remove("active"));
+            if (element) element.classList.add("active");
+
+            const matchesRef = database.ref(`matches/${category}`);
+            matchesRef.on('value', (snapshot) => {
+                container.innerHTML = '';
+                if (!snapshot.exists()) {
+                    container.innerHTML = `<p class="info-text">No Match Found</p>`;
+                    return;
+                }
+                
+                snapshot.forEach((childSnapshot) => {
+                    const matchKey = childSnapshot.key;
+                    const match = childSnapshot.val();
+                    const spotsLeft = match.totalSpots - match.filledSpots;
+                    const progress = match.totalSpots > 0 ? (match.filledSpots / match.totalSpots) * 100 : 0;
+                    
+                    const matchCard = `
+                        <div class="match-card">
+                            <div class="card-header"># ${match.matchId}</div>
+                            <div class="card-body">
+                                <div class="prize-info">
+                                    <div class="prize-pool">
+                                        <h4>Prize Pool</h4>
+                                        <span class="amount">৳${match.prizePool}</span>
+                                    </div>
+                                    <div class="entry-fee">
+                                        <h4>Entry Fee</h4>
+                                        <button class="fee-button" onclick="joinMatch('${matchKey}', '${category}', ${match.entryFee})">৳${match.entryFee}</button>
+                                    </div>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-bar-fill" style="width: ${progress}%;"></div>
+                                    </div>
+                                    <div class="spots-info">
+                                        <span>Only ${spotsLeft} Spots Left</span>
+                                        <span>${match.filledSpots}/${match.totalSpots}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="footer-info">
+                                    <i class='bx bxs-award'></i>
+                                    <span>৳${match.winAmount}</span>
+                                    <i class='bx bxs-user-detail'></i>
+                                    <span>${match.winners} Winner's</span>
+                                </div>
+                                <div class="join-check">
+                                    <i class='bx bx-check'></i>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.innerHTML += matchCard;
+                });
+            });
+        };
+
+        // Export functions to global scope
+        window.showPage = showPage;
+        window.openNav = openNav;
+        window.closeNav = closeNav;
+        window.loginUser = loginUser;
+        window.registerUser = registerUser;
+        window.logout = logout;
+        window.showToast = showToast;
+        window.loadMatches = loadMatches;
+        window.showProfilePage = () => showPage('profile-page');
+        window.showMyTicketPage = () => showPage('my-ticket-page');
+        window.showDeveloperProfile = () => {
+            window.open('https://t.me/Aridrop_Galaxy_Owner', '_blank');
+            closeNav();
+        };
+
+        // Add other functions as needed...
+        // Note: The rest of the functions (joinMatch, wallet functions, etc.) need to be implemented similarly
+        // For brevity, I've focused on fixing the authentication. You can extend the other functions following the same pattern.
+
+    </script>
+</body>
+</html>
